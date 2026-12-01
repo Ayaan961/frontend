@@ -15,8 +15,7 @@
         <p>A space to learn, explore and grow.</p>
 
         <!-- Shopping cart -->
-        <button v-on:click="showCart = !showCart"
-            v-bind:disabled="cart.length === 0 && !showCart">
+        <button v-on:click="showCart = !showCart" v-bind:disabled="cart.length === 0 && !showCart">
             {{ showCart ? 'Back to Lessons' : 'Shopping Cart (' + cart.length + ')' }}
         </button>
 
@@ -69,6 +68,24 @@
             </div>
 
             <h3>Total: £{{ cartTotal }}</h3>
+            <!-- Checkout form -->
+            <div v-if="cart.length > 0">
+                <h2>Checkout</h2>
+
+                <label>Full Name:</label>
+                <input type="text" v-model="name" placeholder="Enter your name">
+                <p v-if="name && !validName">Please enter letters only.</p>
+
+                <label>Phone Number:</label>
+                <input type="tel" v-model="phone" placeholder="Enter your phone number">
+                <p v-if="phone && !validPhone">Please enter numbers only.</p>
+
+                <button v-on:click="checkout" v-bind:disabled="!canCheckout">
+                    Checkout
+                </button>
+            </div>
+
+            <p v-if="orderMessage">{{ orderMessage }}</p>
         </div>
     </div>
 
@@ -83,6 +100,9 @@
                     sortOrder: 'ascending',
                     cart: [],
                     showCart: false,
+                    name: '',
+                    phone: '',
+                    orderMessage: '',
 
                     // Lesson details
                     lessons: [
@@ -186,60 +206,84 @@
                 }
             },
             computed: {
-                // Group identical lessons
-                cartLessons() {
-                    return this.lessons
-                        .filter(lesson => this.cart.includes(lesson.id))
-                        .map(lesson => ({
-                            ...lesson,
-                            quantity: this.cart.filter(id => id === lesson.id).length
-                        }));
+                // Validate customer name
+                validName() {
+                    return /^[A-Za-z]+( [A-Za-z]+)*$/.test(this.name.trim());
                 },
 
-                // Calculate total price
-                cartTotal() {
-                    return this.cartLessons.reduce((total, lesson) =>
-                        total + lesson.price * lesson.quantity, 0
-                    );
+                // Validate phone number
+                validPhone() {
+                    return /^[0-9]+$/.test(this.phone);
                 },
 
-                // Sort lessons
-                sortedLessons() {
-                    return [...this.lessons].sort((a, b) => {
-                        let result;
+                // Check if checkout is available
+                canCheckout() {
+                    return this.validName && this.validPhone && this.cart.length > 0;
+                },
+                
+                    // Group identical lessons
+                    cartLessons() {
+                        return this.lessons
+                            .filter(lesson => this.cart.includes(lesson.id))
+                            .map(lesson => ({
+                                ...lesson,
+                                quantity: this.cart.filter(id => id === lesson.id).length
+                            }));
+                    },
 
-                        if (typeof a[this.sortBy] === 'string') {
-                            result = a[this.sortBy].localeCompare(b[this.sortBy]);
-                        } else {
-                            result = a[this.sortBy] - b[this.sortBy];
-                        }
+                    // Calculate total price
+                    cartTotal() {
+                        return this.cartLessons.reduce((total, lesson) =>
+                            total + lesson.price * lesson.quantity, 0
+                        );
+                    },
 
-                        return this.sortOrder === 'ascending' ? result : -result;
-                    });
-                }
-            },
-            methods: {
-                // Add lesson to cart
-                addToCart(lesson) {
-                    if (lesson.spaces > 0) {
-                        this.cart.push(lesson.id);
-                        lesson.spaces--;
+                    // Sort lessons
+                    sortedLessons() {
+                        return [...this.lessons].sort((a, b) => {
+                            let result;
+
+                            if (typeof a[this.sortBy] === 'string') {
+                                result = a[this.sortBy].localeCompare(b[this.sortBy]);
+                            } else {
+                                result = a[this.sortBy] - b[this.sortBy];
+                            }
+
+                            return this.sortOrder === 'ascending' ? result : -result;
+                        });
                     }
                 },
+               methods: {
+    // Add lesson to cart
+    addToCart(lesson) {
+        if (lesson.spaces > 0) {
+            this.cart.push(lesson.id);
+            lesson.spaces--;
+            this.orderMessage = '';
+        }
+    },
 
-                // Remove booking and restore space
-                removeFromCart(id) {
-                    const index = this.cart.indexOf(id);
-                    const lesson = this.lessons.find(lesson => lesson.id === id);
+    // Remove booking and restore space
+    removeFromCart(id) {
+        const index = this.cart.indexOf(id);
+        const lesson = this.lessons.find(lesson => lesson.id === id);
 
-                    if (index !== -1) {
-                        this.cart.splice(index, 1);
-                        lesson.spaces++;
-                    }
-                }
-            }
-        })
+        if (index !== -1) {
+            this.cart.splice(index, 1);
+            lesson.spaces++;
+        }
+    },
 
+    // Confirm customer order
+    checkout() {
+        if (this.canCheckout) {
+            this.orderMessage = 'Thank you, ' + this.name + '! Your order has been submitted successfully.';
+            this.cart = [];
+            this.name = '';
+            this.phone = '';
+        }
+    }
+}  })
         myApp.mount('#mydiv')
     </script>
 </body>
