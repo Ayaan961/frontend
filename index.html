@@ -13,40 +13,50 @@
         <!-- Website heading -->
         <h1>{{ sitename }}</h1>
         <p>A space to learn, explore and grow.</p>
-        <!-- Display the first lesson -->
+
+        <!-- First lesson -->
         <div>
             <h2>{{ lesson.subject }}</h2>
-
-            <!-- Display the lesson image -->
             <img v-bind:src="lesson.image" alt="Mathematics illustration" width="250">
-
             <p>Location: {{ lesson.location }}</p>
             <p>Price: £{{ lesson.price }}</p>
             <p>Available spaces: {{ lesson.spaces }}</p>
+            <button v-on:click="addToCart" v-bind:disabled="lesson.spaces === 0">
+                Add to Cart
+            </button>
         </div>
-        <script type="module">
-            const { createApp } = Vue
+    </div>
 
-            const myApp = createApp({
-                data() {
-                    return {
-                        // Website name
-                        sitename: 'Space for Skills',
+    <script type="module">
+        const { createApp } = Vue
 
-                        // Information about the lesson
-                        lesson: {
-                            subject: 'Mathematics',
-                            location: 'Wembley',
-                            price: 20,
-                            spaces: 5,
-                            image: 'images/Maths.png'
-                        }
+        const myApp = createApp({
+            data() {
+                return {
+                    sitename: 'Space for Skills',
+
+                    // Lesson details
+                    lesson: {
+                        subject: 'Mathematics',
+                        location: 'Wembley',
+                        price: 20,
+                        spaces: 5,
+                        image: 'images/Maths.png'
                     }
                 }
-            })
+            },
+            methods: {
+                // Reduce available spaces
+                addToCart() {
+                    if (this.lesson.spaces > 0) {
+                        this.lesson.spaces--;
+                    }
+                }
+            }
+        })
 
-            myApp.mount('#mydiv')
-        </script>
+        myApp.mount('#mydiv')
+    </script>
 </body>
 
 </html>
