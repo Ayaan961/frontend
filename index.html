@@ -15,35 +15,60 @@
         <p>A space to learn, explore and grow.</p>
 
         <!-- Shopping cart -->
-        <button v-bind:disabled="cart.length === 0">
-            Shopping Cart ({{ cart.length }})
+        <button v-on:click="showCart = !showCart"
+            v-bind:disabled="cart.length === 0 && !showCart">
+            {{ showCart ? 'Back to Lessons' : 'Shopping Cart (' + cart.length + ')' }}
         </button>
 
-        <!-- Sorting options -->
-        <label>Sort by:</label>
-        <select v-model="sortBy">
-            <option value="subject">Subject</option>
-            <option value="location">Location</option>
-            <option value="price">Price</option>
-            <option value="spaces">Available spaces</option>
-        </select>
+        <!-- Lesson view -->
+        <div v-if="!showCart">
 
-        <label>Order:</label>
-        <select v-model="sortOrder">
-            <option value="ascending">Ascending</option>
-            <option value="descending">Descending</option>
-        </select>
+            <!-- Sorting options -->
+            <label>Sort by:</label>
+            <select v-model="sortBy">
+                <option value="subject">Subject</option>
+                <option value="location">Location</option>
+                <option value="price">Price</option>
+                <option value="spaces">Available spaces</option>
+            </select>
 
-        <!-- Display lessons -->
-        <div v-for="lesson in sortedLessons" v-bind:key="lesson.id">
-            <h2>{{ lesson.subject }}</h2>
-            <img v-bind:src="lesson.image" v-bind:alt="lesson.subject" width="250">
-            <p>Location: {{ lesson.location }}</p>
-            <p>Price: £{{ lesson.price }}</p>
-            <p>Available spaces: {{ lesson.spaces }}</p>
-            <button v-on:click="addToCart(lesson)" v-bind:disabled="lesson.spaces === 0">
-                Add to Cart
-            </button>
+            <label>Order:</label>
+            <select v-model="sortOrder">
+                <option value="ascending">Ascending</option>
+                <option value="descending">Descending</option>
+            </select>
+
+            <!-- Display lessons -->
+            <div v-for="lesson in sortedLessons" v-bind:key="lesson.id">
+                <h2>{{ lesson.subject }}</h2>
+                <img v-bind:src="lesson.image" v-bind:alt="lesson.subject" width="250">
+                <p>Location: {{ lesson.location }}</p>
+                <p>Price: £{{ lesson.price }}</p>
+                <p>Available spaces: {{ lesson.spaces }}</p>
+                <button v-on:click="addToCart(lesson)" v-bind:disabled="lesson.spaces === 0">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+
+        <!-- Cart view -->
+        <div v-else>
+            <h2>Shopping Cart</h2>
+            <p v-if="cart.length === 0">Your cart is empty.</p>
+
+            <div v-for="lesson in cartLessons" v-bind:key="lesson.id">
+                <h3>{{ lesson.subject }}</h3>
+                <img v-bind:src="lesson.image" v-bind:alt="lesson.subject" width="150">
+                <p>Location: {{ lesson.location }}</p>
+                <p>Price per space: £{{ lesson.price }}</p>
+                <p>Quantity: {{ lesson.quantity }}</p>
+                <p>Subtotal: £{{ lesson.price * lesson.quantity }}</p>
+                <button v-on:click="removeFromCart(lesson.id)">
+                    Remove
+                </button>
+            </div>
+
+            <h3>Total: £{{ cartTotal }}</h3>
         </div>
     </div>
 
@@ -57,6 +82,7 @@
                     sortBy: 'subject',
                     sortOrder: 'ascending',
                     cart: [],
+                    showCart: false,
 
                     // Lesson details
                     lessons: [
@@ -160,6 +186,23 @@
                 }
             },
             computed: {
+                // Group identical lessons
+                cartLessons() {
+                    return this.lessons
+                        .filter(lesson => this.cart.includes(lesson.id))
+                        .map(lesson => ({
+                            ...lesson,
+                            quantity: this.cart.filter(id => id === lesson.id).length
+                        }));
+                },
+
+                // Calculate total price
+                cartTotal() {
+                    return this.cartLessons.reduce((total, lesson) =>
+                        total + lesson.price * lesson.quantity, 0
+                    );
+                },
+
                 // Sort lessons
                 sortedLessons() {
                     return [...this.lessons].sort((a, b) => {
@@ -181,6 +224,17 @@
                     if (lesson.spaces > 0) {
                         this.cart.push(lesson.id);
                         lesson.spaces--;
+                    }
+                },
+
+                // Remove booking and restore space
+                removeFromCart(id) {
+                    const index = this.cart.indexOf(id);
+                    const lesson = this.lessons.find(lesson => lesson.id === id);
+
+                    if (index !== -1) {
+                        this.cart.splice(index, 1);
+                        lesson.spaces++;
                     }
                 }
             }
