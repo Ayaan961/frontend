@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space for Skills</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+
+<body>
+    <div id="mydiv">
+        <!-- Website heading -->
+        <h1>{{ sitename }}</h1>
+        <p>A space to learn, explore and grow.</p>
+        <!-- Display the first lesson -->
+        <div>
+            <h2>{{ lesson.subject }}</h2>
+
+            <!-- Display the lesson image -->
+            <img v-bind:src="lesson.image" alt="Mathematics illustration" width="250">
+
+            <p>Location: {{ lesson.location }}</p>
+            <p>Price: £{{ lesson.price }}</p>
+            <p>Available spaces: {{ lesson.spaces }}</p>
+        </div>
+        <script type="module">
+            const { createApp } = Vue
+
+            const myApp = createApp({
+                data() {
+                    return {
+                        // Website name
+                        sitename: 'Space for Skills',
+
+                        // Information about the lesson
+                        lesson: {
+                            subject: 'Mathematics',
+                            location: 'Wembley',
+                            price: 20,
+                            spaces: 5,
+                            image: 'images/Maths.png'
+                        }
+                    }
+                }
+            })
+
+            myApp.mount('#mydiv')
+        </script>
+</body>
+
+</html>
