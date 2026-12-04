@@ -5,48 +5,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Space for Skills</title>
+    <link rel="stylesheet" href="style.css">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 
 <body>
     <div id="mydiv">
-        <!-- Website heading -->
-        <h1>{{ sitename }}</h1>
-        <p>A space to learn, explore and grow.</p>
+        <!-- Website header -->
+        <header class="site-header">
+            <div>
+                <h1>{{ sitename }}</h1>
+                <p>A space to learn, explore and grow.</p>
+            </div>
 
-        <!-- Shopping cart -->
-        <button v-on:click="showCart = !showCart" v-bind:disabled="cart.length === 0 && !showCart">
-            {{ showCart ? 'Back to Lessons' : 'Shopping Cart (' + cart.length + ')' }}
-        </button>
+            <!-- Shopping cart -->
+            <button class="cart-button" v-on:click="showCart = !showCart"
+                v-bind:disabled="cart.length === 0 && !showCart">
+                {{ showCart ? 'Back to Lessons' : 'Shopping Cart (' + cart.length + ')' }}
+            </button>
+        </header>
 
         <!-- Lesson view -->
+
         <div v-if="!showCart">
 
             <!-- Sorting options -->
-            <label>Sort by:</label>
-            <select v-model="sortBy">
-                <option value="subject">Subject</option>
-                <option value="location">Location</option>
-                <option value="price">Price</option>
-                <option value="spaces">Available spaces</option>
-            </select>
+            <div class="sorting-controls">
+                <label>Sort by:</label>
+                <select v-model="sortBy">
+                    <option value="subject">Subject</option>
+                    <option value="location">Location</option>
+                    <option value="price">Price</option>
+                    <option value="spaces">Available spaces</option>
+                </select>
 
-            <label>Order:</label>
-            <select v-model="sortOrder">
-                <option value="ascending">Ascending</option>
-                <option value="descending">Descending</option>
-            </select>
+                <label>Order:</label>
+                <select v-model="sortOrder">
+                    <option value="ascending">Ascending</option>
+                    <option value="descending">Descending</option>
+                </select>
+            </div>
+
 
             <!-- Display lessons -->
-            <div v-for="lesson in sortedLessons" v-bind:key="lesson.id">
-                <h2>{{ lesson.subject }}</h2>
-                <img v-bind:src="lesson.image" v-bind:alt="lesson.subject" width="250">
-                <p>Location: {{ lesson.location }}</p>
-                <p>Price: £{{ lesson.price }}</p>
-                <p>Available spaces: {{ lesson.spaces }}</p>
-                <button v-on:click="addToCart(lesson)" v-bind:disabled="lesson.spaces === 0">
-                    Add to Cart
-                </button>
+            <div class="lesson-grid">
+                <div class="lesson-card" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
+                    <h2>{{ lesson.subject }}</h2>
+                    <img v-bind:src="lesson.image" v-bind:alt="lesson.subject" width="250">
+                    <p>Location: {{ lesson.location }}</p>
+                    <p>Price: £{{ lesson.price }}</p>
+                    <p>Available spaces: {{ lesson.spaces }}</p>
+                    <button v-on:click="addToCart(lesson)" v-bind:disabled="lesson.spaces === 0">
+                        Add to Cart
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -220,70 +232,71 @@
                 canCheckout() {
                     return this.validName && this.validPhone && this.cart.length > 0;
                 },
-                
-                    // Group identical lessons
-                    cartLessons() {
-                        return this.lessons
-                            .filter(lesson => this.cart.includes(lesson.id))
-                            .map(lesson => ({
-                                ...lesson,
-                                quantity: this.cart.filter(id => id === lesson.id).length
-                            }));
-                    },
 
-                    // Calculate total price
-                    cartTotal() {
-                        return this.cartLessons.reduce((total, lesson) =>
-                            total + lesson.price * lesson.quantity, 0
-                        );
-                    },
+                // Group identical lessons
+                cartLessons() {
+                    return this.lessons
+                        .filter(lesson => this.cart.includes(lesson.id))
+                        .map(lesson => ({
+                            ...lesson,
+                            quantity: this.cart.filter(id => id === lesson.id).length
+                        }));
+                },
 
-                    // Sort lessons
-                    sortedLessons() {
-                        return [...this.lessons].sort((a, b) => {
-                            let result;
+                // Calculate total price
+                cartTotal() {
+                    return this.cartLessons.reduce((total, lesson) =>
+                        total + lesson.price * lesson.quantity, 0
+                    );
+                },
 
-                            if (typeof a[this.sortBy] === 'string') {
-                                result = a[this.sortBy].localeCompare(b[this.sortBy]);
-                            } else {
-                                result = a[this.sortBy] - b[this.sortBy];
-                            }
+                // Sort lessons
+                sortedLessons() {
+                    return [...this.lessons].sort((a, b) => {
+                        let result;
 
-                            return this.sortOrder === 'ascending' ? result : -result;
-                        });
+                        if (typeof a[this.sortBy] === 'string') {
+                            result = a[this.sortBy].localeCompare(b[this.sortBy]);
+                        } else {
+                            result = a[this.sortBy] - b[this.sortBy];
+                        }
+
+                        return this.sortOrder === 'ascending' ? result : -result;
+                    });
+                }
+            },
+            methods: {
+                // Add lesson to cart
+                addToCart(lesson) {
+                    if (lesson.spaces > 0) {
+                        this.cart.push(lesson.id);
+                        lesson.spaces--;
+                        this.orderMessage = '';
                     }
                 },
-               methods: {
-    // Add lesson to cart
-    addToCart(lesson) {
-        if (lesson.spaces > 0) {
-            this.cart.push(lesson.id);
-            lesson.spaces--;
-            this.orderMessage = '';
-        }
-    },
 
-    // Remove booking and restore space
-    removeFromCart(id) {
-        const index = this.cart.indexOf(id);
-        const lesson = this.lessons.find(lesson => lesson.id === id);
+                // Remove booking and restore space
+                removeFromCart(id) {
+                    const index = this.cart.indexOf(id);
+                    const lesson = this.lessons.find(lesson => lesson.id === id);
 
-        if (index !== -1) {
-            this.cart.splice(index, 1);
-            lesson.spaces++;
-        }
-    },
+                    if (index !== -1) {
+                        this.cart.splice(index, 1);
+                        lesson.spaces++;
+                    }
+                },
 
-    // Confirm customer order
-    checkout() {
-        if (this.canCheckout) {
-            this.orderMessage = 'Thank you, ' + this.name + '! Your order has been submitted successfully.';
-            this.cart = [];
-            this.name = '';
-            this.phone = '';
-        }
-    }
-}  })
+                // Confirm customer order
+                checkout() {
+                    if (this.canCheckout) {
+                        this.orderMessage = 'Thank you, ' + this.name + '! Your order has been submitted successfully.';
+                        this.cart = [];
+                        this.name = '';
+                        this.phone = '';
+                    }
+                }
+            }
+        })
         myApp.mount('#mydiv')
     </script>
 </body>
