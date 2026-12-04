@@ -63,11 +63,11 @@
         </div>
 
         <!-- Cart view -->
-        <div v-else>
+        <div v-else class="cart-page">
             <h2>Shopping Cart</h2>
             <p v-if="cart.length === 0">Your cart is empty.</p>
 
-            <div v-for="lesson in cartLessons" v-bind:key="lesson.id">
+            <div class="cart-item" v-for="lesson in cartLessons" v-bind:key="lesson.id">
                 <h3>{{ lesson.subject }}</h3>
                 <img v-bind:src="lesson.image" v-bind:alt="lesson.subject" width="150">
                 <p>Location: {{ lesson.location }}</p>
@@ -79,10 +79,9 @@
                 </button>
             </div>
 
-            <h3>Total: £{{ cartTotal }}</h3>
-            <!-- Checkout form -->
-            <div v-if="cart.length > 0">
+            <div class="checkout-form">
                 <h2>Checkout</h2>
+                <h3>Total: £{{ cartTotal }}</h3>
 
                 <label>Full Name:</label>
                 <input type="text" v-model="name" placeholder="Enter your name">
