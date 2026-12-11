@@ -35,6 +35,16 @@
                 <input type="text" v-model="searchText" v-on:input="searchLessons"
                     placeholder="Search by subject, location, price or spaces">
             </div>
+            <!-- Choose a teacher -->
+            <div class="teacher-controls">
+                <label>Choose a teacher:</label>
+                <select v-model="selectedTeacher">
+                    <option value="">All Teachers</option>
+                    <option v-for="teacher in teachers" v-bind:key="teacher._id" v-bind:value="teacher._id">
+                        {{ teacher.firstName }} {{ teacher.lastName }}
+                    </option>
+                </select>
+            </div>
 
             <!-- Sorting options -->
             <div class="sorting-controls">
@@ -118,6 +128,8 @@
                     sortOrder: 'ascending',
                     searchText: '',
                     searchResults: null,
+                    teachers: [],
+                    selectedTeacher: '',
                     cart: [],
                     showCart: false,
                     name: '',
@@ -169,7 +181,18 @@
                             this.searchResults.includes(lesson.id)
                         );
                     }
+                    // Filter lessons by selected teacher
+                    if (this.selectedTeacher !== '') {
+                        let teacher = this.teachers.find(teacher =>
+                            teacher._id === this.selectedTeacher
+                        );
 
+                        if (teacher) {
+                            results = results.filter(lesson =>
+                                teacher.lessonIDs.includes(lesson.id)
+                            );
+                        }
+                    }
                     return [...results].sort((a, b) => {
                         let result;
 
@@ -185,6 +208,7 @@
             },
             created() {
                 this.fetchData();
+                this.fetchTeachers();
             },
             methods: {
                 async fetchData() {
@@ -192,7 +216,12 @@
                     let response = await (fetch(url));
                     this.lessons = await response.json();
                 },
-
+                // Retrieve teachers from MongoDB
+                async fetchTeachers() {
+                    const url = "http://localhost:3000/teachers";
+                    let response = await fetch(url);
+                    this.teachers = await response.json();
+                },
                 // Retrieve matching lessons from the server
                 async searchLessons() {
                     const query = this.searchText;

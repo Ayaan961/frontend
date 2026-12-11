@@ -275,3 +275,24 @@ body {
     font-size: 14px;
     background-color: white;
 }
+/* Teacher selection */
+.teacher-controls {
+    padding: 15px 30px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.teacher-controls label {
+    font-weight: bold;
+    color: #214b3b;
+}
+
+.teacher-controls select {
+    padding: 12px;
+    border: 1px solid #a8c5b5;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: white;
+    min-width: 200px;
+}
