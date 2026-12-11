@@ -195,19 +195,74 @@
                     }
                 },
 
-                // Confirm customer order
-                checkout() {
+                // Update available lesson spaces
+                async updateLesson(lesson) {
+                    let updateBody = {
+                        spaces: lesson.spaces
+                    };
+
+                    const url = "http://localhost:3000/lessons/" + lesson._id;
+
+                    const options = {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(updateBody)
+                    };
+
+                    let response = await fetch(url, options);
+
+                    if (!response.ok) {
+                        throw new Error('Unable to update lesson');
+                    }
+                },
+
+                // Save customer order
+                async checkout() {
                     if (this.canCheckout) {
+                        let order = {
+                            name: this.name,
+                            phone: this.phone,
+                            lessonIDs: [...this.cart],
+                            numberOfSpaces: this.cart.length
+                        };
+
+                        // Send order to server
+                        const url = "http://localhost:3000/orders";
+                        const options = {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(order)
+                        };
+
+                        let response = await fetch(url, options);
+
+                        if (!response.ok) {
+                            this.orderMessage = 'Unable to submit order.';
+                            return;
+                        }
+
+                        // Update spaces for purchased lessons
+                        for (let lesson of this.cartLessons) {
+                            await this.updateLesson(lesson);
+                        }
+
+                        // Confirm order and clear cart
                         this.orderMessage = 'Thank you, ' + this.name + '! Your order has been submitted successfully.';
                         this.cart = [];
                         this.name = '';
                         this.phone = '';
                     }
                 }
+
+
             }
-        })
+        });
         myApp.mount('#mydiv')
     </script>
 </body>
 
-</html>
+</html> 
