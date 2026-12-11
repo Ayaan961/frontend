@@ -264,7 +264,15 @@
                     });
                 }
             },
+            created() {
+                this.fetchData();
+            },
             methods: {
+                async fetchData() {
+                    const url = "http://localhost:3000/";
+                    let response = await (fetch(url));
+                    this.lessons = await response.json();
+                },
                 // Add lesson to cart
                 addToCart(lesson) {
                     if (lesson.spaces > 0) {
