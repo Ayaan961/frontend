@@ -29,6 +29,13 @@
 
         <div v-if="!showCart">
 
+            <!-- Search lessons -->
+            <div class="search-controls">
+                <label>Search lessons:</label>
+                <input type="text" v-model="searchText" v-on:input="searchLessons"
+                    placeholder="Search by subject, location, price or spaces">
+            </div>
+
             <!-- Sorting options -->
             <div class="sorting-controls">
                 <label>Sort by:</label>
@@ -109,6 +116,8 @@
                     sitename: 'Space for Skills',
                     sortBy: 'subject',
                     sortOrder: 'ascending',
+                    searchText: '',
+                    searchResults: null,
                     cart: [],
                     showCart: false,
                     name: '',
@@ -153,7 +162,15 @@
 
                 // Sort lessons
                 sortedLessons() {
-                    return [...this.lessons].sort((a, b) => {
+                    let results = this.lessons;
+
+                    if (this.searchResults !== null) {
+                        results = results.filter(lesson =>
+                            this.searchResults.includes(lesson.id)
+                        );
+                    }
+
+                    return [...results].sort((a, b) => {
                         let result;
 
                         if (typeof a[this.sortBy] === 'string') {
@@ -175,6 +192,19 @@
                     let response = await (fetch(url));
                     this.lessons = await response.json();
                 },
+
+                // Retrieve matching lessons from the server
+                async searchLessons() {
+                    const query = this.searchText;
+                    const url = "http://localhost:3000/search?q=" + encodeURIComponent(query);
+                    let response = await fetch(url);
+                    let results = await response.json();
+
+                    if (query === this.searchText) {
+                        this.searchResults = results.map(lesson => lesson.id);
+                    }
+                },
+
                 // Add lesson to cart
                 addToCart(lesson) {
                     if (lesson.spaces > 0) {
@@ -265,4 +295,4 @@
     </script>
 </body>
 
-</html> 
+</html>
