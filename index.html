@@ -68,7 +68,7 @@
             <div class="lesson-grid">
                 <div class="lesson-card" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
                     <h2>{{ lesson.subject }}</h2>
-                    <img v-bind:src="'http://localhost:3000/' + lesson.image" v-bind:alt="lesson.subject" width="250">
+                    <img v-bind:src="'https://backend-m00948003.onrender.com/' + lesson.image" v-bind:alt="lesson.subject" width="250">
                     <p>Location: {{ lesson.location }}</p>
                     <p>Price: £{{ lesson.price }}</p>
                     <p>Available spaces: {{ lesson.spaces }}</p>
@@ -86,7 +86,7 @@
 
             <div class="cart-item" v-for="lesson in cartLessons" v-bind:key="lesson.id">
                 <h3>{{ lesson.subject }}</h3>
-                <img v-bind:src="'http://localhost:3000/' + lesson.image" v-bind:alt="lesson.subject" width="150">
+                <img v-bind:src="'https://backend-m00948003.onrender.com/' + lesson.image" v-bind:alt="lesson.subject" width="150">
                 <p>Location: {{ lesson.location }}</p>
                 <p>Price per space: £{{ lesson.price }}</p>
                 <p>Quantity: {{ lesson.quantity }}</p>
@@ -212,20 +212,20 @@
             },
             methods: {
                 async fetchData() {
-                    const url = "http://localhost:3000/lessons";
+                    const url = "https://backend-m00948003.onrender.com/lessons";
                     let response = await (fetch(url));
                     this.lessons = await response.json();
                 },
                 // Retrieve teachers from MongoDB
                 async fetchTeachers() {
-                    const url = "http://localhost:3000/teachers";
+                    const url = "https://backend-m00948003.onrender.com/teachers";
                     let response = await fetch(url);
                     this.teachers = await response.json();
                 },
                 // Retrieve matching lessons from the server
                 async searchLessons() {
                     const query = this.searchText;
-                    const url = "http://localhost:3000/search?q=" + encodeURIComponent(query);
+                    const url = "https://backend-m00948003.onrender.com/search?q=" + encodeURIComponent(query);
                     let response = await fetch(url);
                     let results = await response.json();
 
@@ -260,7 +260,7 @@
                         spaces: lesson.spaces
                     };
 
-                    const url = "http://localhost:3000/lessons/" + lesson._id;
+                    const url = "https://backend-m00948003.onrender.com/lessons/" + lesson._id;
 
                     const options = {
                         method: 'PUT',
@@ -288,7 +288,7 @@
                         };
 
                         // Send order to server
-                        const url = "http://localhost:3000/orders";
+                        const url = "https://backend-m00948003.onrender.com/orders";
                         const options = {
                             method: 'POST',
                             headers: {
